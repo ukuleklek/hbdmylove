@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Letter For You</title>
+    <style>
+        body {
+            background-color: #d3dae8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Curlz MT', cursive, sans-serif;
+            color: #333;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* Envelope Styling */
+        .envelope-wrapper {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            margin-bottom: 30px;
+            transition: transform 0.5s ease;
+            cursor: pointer;
+        }
+
+        .envelope-base {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(170deg, #e85d5d, #c93a3a);
+            border-radius: 5px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2), inset 0 5px 10px rgba(0,0,0,0.25);
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 110px solid #e85d5d; /* Lighter flap */
+            transform-origin: top;
+            transition: transform 0.6s ease-in-out 0.8s; /* Delay closing so paper goes in first */
+            transition: transform 0.6s ease-in-out 0.8s, z-index 0s 0.8s; /* Delay z-index change on close */
+            z-index: 3;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
+        }
+
+        .envelope-flap.open {
+            transform: rotateX(180deg);
+            z-index: 0;
+            transition-delay: 0s; /* Open immediately */
+        }
+
+        .envelope-left, .envelope-right {
+            position: absolute;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-top: 100px solid transparent;
+            border-bottom: 100px solid transparent;
+            z-index: 2;
+        }
+
+        .envelope-left {
+            left: 0;
+            border-left: 150px solid #e05555;
+        }
+
+        .envelope-right {
+            right: 0;
+            border-right: 150px solid #e05555;
+        }
+
+        .envelope-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-bottom: 100px solid #c93a3a;
+            z-index: 2;
+        }
+
+        /* Paper inside */
+        .letter-paper {
+            position: absolute;
+            bottom: 0;
+            left: 10px;
+            width: 280px;
+            height: 180px;
+            background-color: #fffaf0;
+            /* Add a subtle paper texture */
+            background-image:
+                linear-gradient(90deg, rgba(220,220,220,0.05) 50%, transparent 50%),
+                linear-gradient(rgba(220,220,220,0.05) 50%, transparent 50%);
+            background-size: 40px 40px;
+            transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1); /* No delay when closing */
+            border-radius: 5px;
+            z-index: 1;
+        }
+        
+        .envelope-wrapper.open .letter-paper {
+            transform: translateY(-190px) rotate(-3deg);
+            transition-delay: 0.4s; /* Wait for flap to open */
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        /* Wax Seal */
+        .wax-seal {
+            position: absolute;
+            top: 95px; /* Positioned near the tip of the flap */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 35px;
+            height: 35px;
+            background: radial-gradient(circle at 30% 30%, #e74c3c, #c0392b);
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2), inset 0 2px 2px rgba(255,255,255,0.2);
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #7b241c;
+            font-size: 1.2rem;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        .wax-seal::before {
+            content: '♥';
+            font-family: sans-serif;
+        }
+        .envelope-wrapper.open .wax-seal {
+            transform: translateX(-50%) scale(1.5);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Content View */
+        .full-letter {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .full-letter.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .paper-content {
+            background: #fffaf0;
+            padding: 40px;
+            border-radius: 5px;
+            max-width: 600px;
+            width: 80%;
+            text-align: left;
+            font-family: 'Georgia', serif;
+            box-shadow: 0 0 30px rgba(255,255,255,0.2);
+            transform: scale(0.8);
+            transition: transform 0.5s;
+        }
+
+        .full-letter.show .paper-content {
+            transform: scale(1);
+        }
+        
+        /* Cursor effect */
+        .typing::after {
+            content: '|';
+            animation: blink 0.7s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        h1 {
+            color: #5e4425;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-family: 'Arial', sans-serif;
+            color: #fff;
+            background: #ff00e1;
+            background: #2980b9;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 15px #ff00e1;
+            box-shadow: 0 0 15px #2980b9;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px #ff00e1;
+            box-shadow: 0 0 25px #2980b9;
+        }
+
+        body.fade-out {
+            animation: fadeOut 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="envelope-wrapper" id="envelope">
+        <div class="envelope-base">
+            <div class="letter-paper"></div>
+        </div>
+        <div class="envelope-left"></div>
+        <div class="envelope-right"></div>
+        <div class="envelope-bottom"></div>
+        <div class="envelope-flap" id="flap"></div>
+        <div class="wax-seal"></div>
+    </div>
+
+    <h1 id="promptText">A letter for you...</h1>
+    <button id="openBtn">Open</button>
+
+    <div class="full-letter" id="fullLetter">
+        <div class="paper-content">
+            <h2 class="type-text" style="font-family: 'Curlz MT', cursive; color: #5e4425; font-size: 2.5rem; margin-top: 0;">Happy Birthday, My Dearest Love! </h2>
+            <p class="type-text" style="font-size: 1.1rem; line-height: 1.6;">
+                Today is such a special day because it’s the day the person who means the world to me was born. I just want you to know how grateful I am to have you in my life.
+            </p>
+            <p class="type-text" style="font-size: 1.1rem; line-height: 1.6;">
+                I’m so proud of the person you are and everything you’re becoming. I hope today, life brings you so many opportunities, happiness, success, and dreams coming true. You deserve all the good things in this world because you have such a kind and loving heart.
+            </p>
+             <p class="type-text" style="font-size: 1.1rem; line-height: 1.6;">
+                Thank you for coming into my life and loving me the way you do. I promise to always support you, believe in you, and stand by your side no matter what.
+            </p>
+             <p class="type-text" style="font-size: 1.1rem; line-height: 1.6;">
+                Enjoy your day and never forget how deeply loved you are. I love you so much, today and always.♥
+            </p>
+            <div style="text-align: center;">
+                <button id="closeBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const openBtn = document.getElementById('openBtn');
+        const envelope = document.getElementById('envelope');
+        const flap = document.getElementById('flap');
+        const fullLetter = document.getElementById('fullLetter');
+        const letterPaper = document.querySelector('.letter-paper');
+        const closeBtn = document.getElementById('closeBtn');
+        const promptText = document.getElementById('promptText');
+
+        let audioCtx; // To hold the audio context
+
+        // Typewriter setup
+        const typeTextElements = document.querySelectorAll('.type-text');
+        const textData = [];
+        
+        // Save text and clear it
+        typeTextElements.forEach(el => {
+            // Clean up extra whitespace from HTML source formatting
+            const cleanText = el.innerText.replace(/\n\s+/g, '\n').trim();
+            textData.push(cleanText);
+            el.innerText = '';
+        });
+
+        let isTyping = false;
+
+        function playRustleSound() {
+            if (!audioCtx) return;
+
+            const duration = 0.5;
+            const bufferSize = audioCtx.sampleRate * duration;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1; // White noise
+            }
+
+            const source = audioCtx.createBufferSource();
+            source.buffer = buffer;
+
+            const gainNode = audioCtx.createGain();
+            // Create a "crinkle" envelope
+            gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 0.05); // Quick rise
+            gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + duration); // Fade out
+
+            source.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            source.start();
+        }
+
+        function typeWriter(elementIndex, charIndex) {
+            if (elementIndex >= typeTextElements.length) {
+                isTyping = false;
+                return;
+            }
+
+            const currentElement = typeTextElements[elementIndex];
+            const currentText = textData[elementIndex];
+            
+            currentElement.classList.add('typing');
+
+            if (charIndex < currentText.length) {
+                currentElement.innerText += currentText.charAt(charIndex);
+                setTimeout(() => typeWriter(elementIndex, charIndex + 1), 50);
+            } else {
+                currentElement.classList.remove('typing');
+                setTimeout(() => typeWriter(elementIndex + 1, 0), 500);
+            }
+        }
+
+        openBtn.addEventListener('click', () => {
+            // Initialize AudioContext on user gesture
+            if (!audioCtx) {
+                try {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) {
+                    console.error("Web Audio API is not supported in this browser.", e);
+                }
+            }
+            playRustleSound();
+            // 1. Animate envelope opening and paper sliding out
+            flap.classList.add('open');
+            envelope.classList.add('open');
+            
+            // 2. Update UI
+            openBtn.style.display = 'none';
+            promptText.style.display = 'none';
+
+            // 3. After the animation, show the letter and start typing
+            setTimeout(() => {
+                fullLetter.classList.add('show');
+                if (!isTyping && typeTextElements[0].innerText === '') {
+                    isTyping = true;
+                    // Start typing after the modal has faded in
+                    setTimeout(() => typeWriter(0, 0), 500); 
+                }
+            }, 1500); // Wait for envelope animation to finish
+        });
+
+        closeBtn.addEventListener('click', () => {
+            playRustleSound();
+            fullLetter.classList.remove('show');
+            
+            // Animate envelope closed, then fade out and redirect
+            setTimeout(() => {
+                flap.classList.remove('open');
+                envelope.classList.remove('open');
+
+                // After close animation, fade out and redirect
+                setTimeout(() => {
+                    document.body.classList.add('fade-out');
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 500); // Match fade-out animation
+                }, 1500); // Wait for envelope to close
+            }, 500); // Wait for letter modal to hide
+        });
+    </script>
+</body>
+</html>

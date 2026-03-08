@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, My love!</title>
+    <style>
+        /* General Setup */
+        body {
+            background-color: #d3dae8; /* Python screen.bgcolor */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Curlz MT', cursive, sans-serif; /* Python font */
+            overflow: hidden;
+            color: #333;
+            text-align: center;
+        }
+
+        .message-container {
+            position: absolute;
+            top: 10%;
+            transition: opacity 1s ease-in-out;
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: #5e4425; /* dark_brown */
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+            transition: opacity 1s;
+        }
+
+        p {
+            font-size: 1.2rem;
+            color: #5e4425;
+            transition: opacity 0.5s;
+            margin-top: 20px;
+            /* Animation to appear after cake is built */
+            opacity: 0;
+        }
+        body.started p#instruction {
+            animation: fadeIn 0.5s ease-out 2.2s forwards;
+        }
+
+        /* Cake Styling */
+        .cake {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            margin-top: 150px;
+        }
+
+        .plate {
+            width: 350px;
+            height: 50px;
+            background: #fff;
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 50%;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            opacity: 0;
+        }
+        body.started .plate {
+            animation: buildUpCentered 0.5s ease-out 0.2s forwards;
+        }
+
+        .layer {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 50% 50% 0 0 / 15px 15px 0 0;
+            opacity: 0;
+        }
+
+        /* Bottom Layer: medium_green body, light_green top */
+        .layer-bottom { bottom: 0; width: 300px; height: 80px; background: linear-gradient(to right, #8fb893, #a3d2a7, #8fb893); }
+        body.started .layer-bottom { animation: buildUpCentered 0.5s ease-out 0.5s forwards; }
+        
+        /* Middle Layer: sky_blue body, light_yellow top */
+        .layer-middle { bottom: 60px; width: 240px; height: 70px; background: linear-gradient(to right, #70abc4, #87ceeb, #70abc4); }
+        body.started .layer-middle { animation: buildUpCentered 0.5s ease-out 0.8s forwards; }
+        
+        /* Top Layer: brown body, orange top */
+        .layer-top { bottom: 120px; width: 160px; height: 60px; background: linear-gradient(to right, #704822, #8b5a2b, #704822); }
+        body.started .layer-top { animation: buildUpCentered 0.5s ease-out 1.1s forwards; }
+
+        .layer-bottom::before, .layer-middle::before, .layer-top::before, .layer-middle::after, .layer-top::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            border-radius: inherit; /* Match parent curve */
+            opacity: 0;
+        }
+
+        .layer-bottom::before {
+            height: 15px;
+            background: #c5e8c8; /* light_green */
+        }
+        body.started .layer-bottom::before {
+            animation: buildUp 0.5s ease-out 0.5s forwards;
+        }
+        /* Flat icing layer */
+        .layer-middle::before {
+            height: 15px;
+            background: #f7e8aa; /* light_yellow */
+        }
+        body.started .layer-middle::before {
+            animation: buildUp 0.5s ease-out 0.8s forwards;
+        }
+        .layer-top::before {
+            height: 15px;
+            background: #ffa500; /* orange */
+        }
+        body.started .layer-top::before {
+            animation: buildUp 0.5s ease-out 1.1s forwards;
+        }
+
+        /* Wavy drip overlay */
+        .layer-middle::after {
+            height: 25px; /* Drip height */
+            background: #b0c4de; /* light_steel from python */
+            -webkit-mask: radial-gradient(circle at 50% 100%, transparent 10px, black 11px) bottom/28px 100% repeat-x;
+            mask: radial-gradient(circle at 50% 100%, transparent 10px, black 11px) bottom/28px 100% repeat-x;
+        }
+        body.started .layer-middle::after {
+            animation: buildUp 0.5s ease-out 0.85s forwards;
+        }
+        .layer-top::after {
+            height: 20px; /* Drip height */
+            background: #5e4425; /* dark_brown from python */
+            -webkit-mask: radial-gradient(circle at 50% 100%, transparent 8px, black 9px) bottom/22px 100% repeat-x;
+            mask: radial-gradient(circle at 50% 100%, transparent 8px, black 9px) bottom/22px 100% repeat-x;
+        }
+        body.started .layer-top::after {
+            animation: buildUp 0.5s ease-out 1.15s forwards;
+        }
+
+        .icing {
+            display: none; /* Removing old icing to match python style */
+        }
+
+        .drip {
+            display: none; /* Removing drips */
+        }
+
+        /* Candle and Flame */
+        .candle {
+            position: absolute;
+            width: 18px;
+            height: 50px;
+            background: repeating-linear-gradient(45deg, #66cccc, #66cccc 5px, #ffffff 5px, #ffffff 10px); /* teal */
+            border: 1px solid #e0e0e0;
+            border-radius: 3px 3px 0 0;
+            top: -25px; /* Adjusted to sit on cake */
+            transform: translateX(-50%);
+            z-index: 10;
+            opacity: 0;
+            cursor: pointer;
+        }
+        body.started .candle {
+            animation: buildUpCentered 0.5s ease-out 1.7s forwards;
+        }
+
+        .wick {
+            position: absolute;
+            width: 4px;
+            height: 8px;
+            background: #333;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .flame {
+            position: absolute;
+            width: 16px;
+            height: 25px;
+            background-color: #ff6600; /* flame_orange */
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            top: -30px;
+            left: 50%;
+            transform-origin: bottom center;
+            transform: translateX(-50%);
+            box-shadow: 0 0 10px #ff6600, 0 0 20px #ff6600;
+            transition: all 0.3s ease-out;
+        }
+        body.started .flame {
+            animation: flicker 1.5s ease-in-out 2.2s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 100% { transform: translateX(-50%) rotate(-2deg); }
+            25% { transform: translateX(-50%) rotate(2deg) scaleY(1.1); }
+            50% { transform: translateX(-50%) rotate(-1deg) scaleY(0.9); opacity: 0.9; }
+            75% { transform: translateX(-50%) rotate(1deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes buildUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes buildUpCentered {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        /* State when blown out */
+        body.started .flame.out {
+            opacity: 0 !important;
+            transform: translateX(-50%) scale(0) !important;
+            animation: none !important;
+        }
+
+        .wick::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 10px;
+            background: rgba(100, 100, 100, 0.6);
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.5s 0.3s ease-in;
+        }
+
+        .flame.out + .wick::after {
+            opacity: 1;
+            animation: smoke 2s ease-out forwards;
+        }
+
+        @keyframes smoke {
+            0% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateX(-30%) translateY(-40px) scale(2.5); opacity: 0; }
+        }
+
+        /* Prompts */
+        .prompt-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .prompt-box {
+            background: #3c055a;
+            padding: 30px 40px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(255, 0, 225, 0.5);
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-family: 'Arial', sans-serif;
+            color: #fff;
+            background: #2980b9;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 15px #2980b9;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px #2980b9;
+        }
+
+        /* Balloons */
+        .balloon {
+            position: absolute;
+            width: 50px;
+            height: 65px;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            bottom: -100px;
+            z-index: 100;
+            animation: floatUp forwards;
+        }
+        .balloon::before { /* String */
+            content: '';
+            position: absolute;
+            width: 1px;
+            height: 80px;
+            background: rgba(0, 0, 0, 0.2);
+            top: 75px; /* Hang from below the tie */
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .balloon::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 10px solid;
+            border-top-color: inherit; /* Inherits from balloon's border-color */
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        @keyframes floatUp {
+            from { transform: translateY(0); }
+            to { transform: translateY(-120vh); }
+        }
+
+        /* Gift Box Styling */
+        .gift-box {
+            position: relative;
+            width: 200px; /* Main box width */
+            height: 150px; /* Main box height */
+            margin-bottom: 20px;
+            margin-top: 30px; /* Space for the bow */
+            cursor: pointer;
+            perspective: 1000px;
+            transition: transform 0.2s;
+        }
+        .gift-box:hover {
+            animation: shakeBox 0.5s infinite;
+        }
+        .gift-box.open {
+            animation: none;
+            cursor: default;
+        }
+        @keyframes shakeBox {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(1deg); }
+            50% { transform: rotate(0deg); }
+            75% { transform: rotate(-1deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        .gift-body {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            border-radius: 0 0 5px 5px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3), inset 0 -10px 0 rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+
+        .gift-lid {
+            position: absolute;
+            top: -50px; /* Sits on top of the body */
+            width: 220px;
+            height: 50px;
+            left: -10px;
+            background: linear-gradient(to bottom, #ff6b6b, #c0392b);
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transform-origin: center bottom;
+            transition: transform 0.8s cubic-bezier(0.6, -0.28, 0.735, 0.045), opacity 0.8s;
+            z-index: 2;
+        }
+
+        /* Ribbon styling - now gold! */
+        .gift-body::before, .gift-lid::before { /* Vertical ribbon */
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 100%;
+            background: linear-gradient(90deg, #b7950b, #f1c40f 20%, #f9e79f 50%, #f1c40f 80%, #b7950b);
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 5px rgba(0,0,0,0.2);
+            z-index: 1;
+        }
+        .gift-body::after { /* Horizontal ribbon */
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 30px;
+            background: linear-gradient(180deg, #b7950b, #f1c40f 20%, #f9e79f 50%, #f1c40f 80%, #b7950b);
+            top: 50%;
+            transform: translateY(-50%);
+            box-shadow: 0 0 5px rgba(0,0,0,0.2);
+            z-index: 0;
+        }
+        /* The Bow */
+        .bow {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: radial-gradient(circle at 30% 30%, #fff5c4, #f1c40f, #b7950b);
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 3;
+        }
+        .bow::before, .bow::after {
+            content: '';
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #f1c40f, #f9e79f, #f1c40f);
+            border-radius: 50% 50% 0 50%;
+            top: -5px;
+            z-index: -1;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+        }
+        .bow::before {
+            left: -35px;
+            transform: rotate(30deg);
+        }
+        .bow::after {
+            right: -35px;
+            transform: scaleX(-1) rotate(30deg);
+        }
+
+        /* Animation for opening */
+        .gift-box.open .gift-lid {
+            transform: rotateX(120deg) translateY(-100px) translateZ(-50px);
+            opacity: 0;
+        }
+
+        /* Unlock Overlay */
+        .unlock-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #d3dae8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            transition: opacity 0.5s ease-out;
+            cursor: default;
+        }
+        .unlock-overlay.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .unlock-overlay p {
+            opacity: 1 !important;
+            animation: none !important;
+            font-size: 1.5rem;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="unlockOverlay" class="unlock-overlay">
+        <div class="gift-box" id="giftBox">
+            <div class="gift-lid">
+                <div class="bow"></div>
+            </div>
+            <div class="gift-body"></div>
+        </div>
+        <h1>It's your special day!</h1>
+        <p>Tap the gift to unlock your surprise!</p>
+    </div>
+
+    <div class="message-container">
+        <h1 id="mainMessage">Make a Wish!</h1>
+    </div>
+
+    <div class="cake">
+        <div class="plate"></div>
+        <div class="layer layer-bottom"></div>
+        <div class="layer layer-middle"></div>
+        <div class="layer layer-top"></div>
+        
+        <!-- 5 Candles positioned on the top layer -->
+        <div class="candle" style="left: 30%; top: -25px;"><div class="flame"></div><div class="wick"></div></div>
+        <div class="candle" style="left: 40%; top: -30px;"><div class="flame"></div><div class="wick"></div></div>
+        <div class="candle" style="left: 50%; top: -35px;"><div class="flame"></div><div class="wick"></div></div>
+        <div class="candle" style="left: 60%; top: -30px;"><div class="flame"></div><div class="wick"></div></div>
+        <div class="candle" style="left: 70%; top: -25px;"><div class="flame"></div><div class="wick"></div></div>
+    </div>
+
+    <p id="instruction">Blow the candles after you make a wish!</p>
+
+    <div id="letterPrompt" style="opacity: 0; position: absolute; bottom: 5%; z-index: 50; width: 100%; text-align: center; pointer-events: none;">
+        <p style="color: #5e4425; font-size: 1.5rem; margin-bottom: 10px;">One last surprise...</p>
+        <button id="openLetterButton"> Continue</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get all the necessary elements from the page
+            const flames = document.querySelectorAll('.flame');
+            const candles = document.querySelectorAll('.candle');
+            const mainMessage = document.getElementById('mainMessage');
+            const instruction = document.getElementById('instruction');
+            const letterPrompt = document.getElementById('letterPrompt');
+            const openLetterButton = document.getElementById('openLetterButton');
+            const unlockOverlay = document.getElementById('unlockOverlay');
+            const giftBox = document.getElementById('giftBox');
+
+            let audioCtx; // To hold the audio context
+            let isBlownOut = false;
+
+            // Microphone handling
+            const startMicrophone = async () => {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    const micContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const micAnalyser = micContext.createAnalyser();
+                    const micSource = micContext.createMediaStreamSource(stream);
+                    
+                    micAnalyser.fftSize = 512;
+                    micSource.connect(micAnalyser);
+                    
+                    const bufferLength = micAnalyser.frequencyBinCount;
+                    const dataArray = new Uint8Array(bufferLength);
+                    
+                    const checkAudio = () => {
+                        if (isBlownOut) return;
+                        
+                        micAnalyser.getByteFrequencyData(dataArray);
+                        let sum = 0;
+                        for (let i = 0; i < bufferLength; i++) {
+                            sum += dataArray[i];
+                        }
+                        let average = sum / bufferLength;
+                        
+                        // Threshold for blowing (adjust if needed)
+                        if (average > 40) { 
+                            blowOutCandle();
+                            // Stop tracks
+                            stream.getTracks().forEach(track => track.stop());
+                            if (micContext.state !== 'closed') micContext.close();
+                        } else {
+                            requestAnimationFrame(checkAudio);
+                        }
+                    };
+                    
+                    checkAudio();
+                    
+                } catch (err) {
+                    console.log("Mic access denied or error", err);
+                    instruction.innerText = "Microphone access denied. Click the candles instead!";
+                }
+            };
+
+            const playBirthdaySong = () => {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (!audioCtx) {
+                    console.error("Web Audio API is not supported in this browser.");
+                    return;
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                // Notes for "Happy Birthday" in format [frequency, duration in seconds]
+                const notes = [
+                    [392, 0.25], [392, 0.25], [440, 0.5], [392, 0.5], [523, 0.5], [494, 1], [0, 0.2],
+                    [392, 0.25], [392, 0.25], [440, 0.5], [392, 0.5], [587, 0.5], [523, 1], [0, 0.2],
+                    [392, 0.25], [392, 0.25], [784, 0.5], [659, 0.5], [523, 0.5], [494, 0.5], [440, 1], [0, 0.2],
+                    [698, 0.25], [698, 0.25], [659, 0.5], [523, 0.5], [587, 0.5], [523, 1]
+                ];
+
+                let currentTime = audioCtx.currentTime;
+
+                notes.forEach(note => {
+                    const [frequency, duration] = note;
+                    if (frequency > 0) {
+                        const oscillator = audioCtx.createOscillator();
+                        const gainNode = audioCtx.createGain();
+
+                        oscillator.type = 'sine';
+                        oscillator.frequency.setValueAtTime(frequency, currentTime);
+                        
+                        gainNode.gain.setValueAtTime(0, currentTime);
+                        gainNode.gain.linearRampToValueAtTime(0.5, currentTime + 0.05);
+                        gainNode.gain.linearRampToValueAtTime(0, currentTime + duration - 0.05);
+
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioCtx.destination);
+
+                        oscillator.start(currentTime);
+                        oscillator.stop(currentTime + duration);
+                    }
+                    currentTime += duration;
+                });
+            };
+
+            // This function handles extinguishing the candle
+            const blowOutCandle = () => {
+                if (isBlownOut) return; // Prevent it from running twice
+
+                isBlownOut = true;
+                flames.forEach(flame => flame.classList.add('out')); // Extinguish all flames
+                instruction.remove(); // Erase the instruction text from the page
+
+                // Change the messages after the candle is out
+                setTimeout(() => {
+                    mainMessage.style.opacity = '0';
+                }, 200);
+
+                setTimeout(() => {
+                    mainMessage.innerText = 'Happy Birthday, My love!';
+                    mainMessage.style.opacity = '1';
+                }, 1000);
+
+                // Play the song after visual feedback has started to prevent blocking
+                playBirthdaySong();
+
+                // Balloon effect
+                const colors = ["#4CAF50", "#FFC107", "#2196F3", "#FF5722", "#9C27B0", "#3F51B5", "#00BCD4", "#009688"];
+                for (let i = 0; i < 25; i++) { // Number of balloons
+                    const balloon = document.createElement('div');
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+
+                    balloon.classList.add('balloon');
+                    balloon.style.left = Math.random() * 90 + 'vw'; // Keep them within the viewport
+                    balloon.style.animationDuration = Math.random() * 4 + 5 + 's'; // Random duration between 5-9s
+                    balloon.style.backgroundColor = color;
+                    balloon.style.borderColor = color; // For the tie to inherit
+
+                    document.body.appendChild(balloon);
+                    setTimeout(() => balloon.remove(), 9500); // Remove after animation finishes
+                }
+
+                // Show the letter prompt after a delay
+                setTimeout(() => {
+                    letterPrompt.style.transition = 'opacity 1s ease-in-out';
+                    letterPrompt.style.opacity = '1';
+                    letterPrompt.style.pointerEvents = 'auto';
+                }, 4000); // Show it after 4 seconds
+            };
+
+            // Unlock interaction
+            giftBox.addEventListener('click', () => {
+                giftBox.classList.add('open'); // Animate the gift box lid and bow
+ 
+                // Wait for the animation to play before fading out
+                setTimeout(() => {
+                    unlockOverlay.classList.add('fade-out');
+                    document.body.classList.add('started');
+                    startMicrophone(); // Start listening when the experience starts
+                }, 600); // This duration should be slightly longer than the lid animation
+            });
+
+            // Add a click listener to the candle (covers flame, wick, and wax)
+            candles.forEach(candle => candle.addEventListener('click', blowOutCandle));
+
+            // Event listeners for the letter
+            openLetterButton.addEventListener('click', () => {
+                window.location.href = 'transition.html';
+            });
+        });
+    </script>
+</body>
+</html>
